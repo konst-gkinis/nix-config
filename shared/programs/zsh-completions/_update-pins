@@ -1,0 +1,7 @@
+#compdef update-pins
+# update-pins (scripts/update-pins.sh): --check, then the flake checkout
+# (default: $NH_FLAKE).
+
+_arguments \
+  '--check[only show which pins would change]' \
+  '1:flake checkout:_directories'

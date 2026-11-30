@@ -86,5 +86,17 @@ with pkgs;
     ];
     text = builtins.readFile ../scripts/nadd.sh;
   })
+  # `update-pins [--check] [DIR]`: bump fetchFromGitHub pins marked
+  # "# nup --pins: follow ...". nup runs the checkout's copy instead.
+  (writeShellApplication {
+    name = "update-pins";
+    runtimeInputs = [
+      git
+      gawk
+      gnused
+      jq
+    ];
+    text = builtins.readFile ../scripts/update-pins.sh;
+  })
   confetty
 ]
