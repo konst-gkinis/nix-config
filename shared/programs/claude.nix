@@ -11,8 +11,8 @@ let
   humanizer = pkgs.fetchFromGitHub {
     owner = "blader";
     repo = "humanizer";
-    rev = "a48c60c2a3f7a0f6ecc8f9b8d2b1ef71c7927155";
-    hash = "sha256-ql6zyupIPJaGtzHrVwGe7iqZKfdg/4YItv3FaDeYVe4=";
+    rev = "a32f24407364c74c812b43c15926d638bee1e072";
+    hash = "sha256-QlDk018RSGwHeLbPGQXSvtFpQTSsD+3pEVdaigTb3zQ=";
   };
 
   # Mods load from the working tree, not the store: Claude Code watches the
