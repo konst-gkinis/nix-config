@@ -32,6 +32,8 @@ usage: meeting-daemon <command>   (alias: md <command>)
   silence     stop every ringing alarm
 
   upcoming [hours]          meetings the daemon would act on (default 12 h)
+  skip                      pick some of today's meetings to leave alone (no alarms, tab or joining)
+  unskip                    pick skipped meetings to act on again
   unanswered                invites not yet answered, next 14 days (popup every 5 min)
   mute <title>              stop the popups about that invite (whole series)
   unmute <title>            start them again
@@ -101,6 +103,28 @@ brave_js_allowed() {
   return $found
 }
 
+# pick <list command> <header> <message when empty>: lets you pick rows that
+# meeting-daemond prints as "<label>\t<value>"; prints the picked values.
+pick() {
+  local rows
+  rows=$("$DAEMON" "$1")
+  if [ -z "$rows" ]; then
+    echo "$3" >&2
+    return 0
+  fi
+  printf '%s\n' "$rows" | gum choose --no-limit --label-delimiter=$'\t' --header "$2"
+}
+
+skip_or_unskip() {
+  local picked
+  case "$1" in
+    skip) picked=$(pick skip-candidates "Skip which meetings?" "No more meetings today.") ;;
+    unskip) picked=$(pick skipped "Stop skipping which meetings?" "No skipped meetings.") ;;
+  esac
+  [ -n "$picked" ] || return 0
+  printf '%s\n' "$picked" | "$DAEMON" "$1"
+}
+
 status() {
   if [ -f "$AGENT_PLIST" ]; then echo "installed:  yes (runs at login)"; else echo "installed:  no"; fi
   if is_loaded; then
@@ -161,6 +185,7 @@ case "${1:-help}" in
   status) status ;;
   logs) exec tail -n 50 -f "$LOG" ;;
   silence) launchctl kill SIGUSR1 "$SERVICE" ;;
+  skip | unskip) skip_or_unskip "$1" ;;
   upcoming | test-alarm | join | meet-status | unanswered | mute | unmute) exec "$DAEMON" "$@" ;;
   help | -h | --help) usage ;;
   *)

@@ -3,7 +3,8 @@
 # Meet tab in Brave 2 minutes before, and 1 minute before joins with mic and
 # camera off unless you're already in. Every 5 minutes a silent popup lists the
 # invites (next 14 days) you haven't answered yes/no/maybe; `md mute <title>`
-# drops one from it. `md stop <N>m` / `md stop <N>h` (21m, 7h) pauses all of that for a
+# drops one from it. `md skip` / `md unskip` pick today's meetings to leave
+# alone (or not). `md stop <N>m` / `md stop <N>h` (21m, 7h) pauses all of that for a
 # while. Opt-in at runtime: `md-install` / `md start`.
 {
   pkgs,
@@ -27,7 +28,10 @@ let
 
   cli = pkgs.writeShellApplication {
     name = "meeting-daemon";
-    runtimeInputs = [ pkgs.jq ];
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.gum
+    ];
     # launchctl, open, … live in /bin and /usr/bin, which home-manager's
     # activation PATH (where restart runs on build-switch) leaves out.
     text = ''

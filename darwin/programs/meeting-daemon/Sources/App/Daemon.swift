@@ -71,7 +71,8 @@ final class Daemon {
         )
         // Run the scheduler even while paused, so whatever fell due during
         // the pause is used up rather than done late when it ends.
-        let actions = scheduler.actions(for: meetings, now: now)
+        let (actions, skips) = partitionSkipped(scheduler.actions(for: meetings, now: now), skipped: SkipList.load())
+        for action in skips { log("skipped (md skip): \(describe(action))") }
         if let until = PauseFile.pausedUntil(now: now) {
             for action in actions { log("paused until \(timeOfDay.string(from: until)): skipped \(describe(action))") }
             return

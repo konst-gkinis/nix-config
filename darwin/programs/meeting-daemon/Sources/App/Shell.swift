@@ -50,8 +50,13 @@ private let logTime: DateFormatter = {
     return f
 }()
 
+/// Set by commands whose stdout is read by a script, so log lines (Calendar
+/// access, …) don't end up among their output.
+var logToStderr = false
+
 func log(_ message: String) {
-    print("\(logTime.string(from: Date())) \(message)")
+    let line = "\(logTime.string(from: Date())) \(message)"
+    if logToStderr { FileHandle.standardError.write(Data((line + "\n").utf8)) } else { print(line) }
 }
 
 func notify(_ title: String, _ message: String) {
