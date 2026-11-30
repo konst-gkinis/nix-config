@@ -17,19 +17,8 @@ switch args.first {
 case "run":
     Daemon(sources: makeSources()).run()
 
-case "upcoming":
-    let hours = args.dropFirst().first.flatMap(Double.init) ?? 12
-    let now = Date()
-    let sources = makeSources()
-    let meetings = collectMeetings(sources, from: now, to: now + hours * 3600)
-    let day = DateFormatter()
-    day.dateFormat = "EEE HH:mm"
-    let skipped = Set(SkipList.load().map(\.key))
-    if meetings.isEmpty { print("No meetings in the next \(Int(hours)) h.") }
-    for meeting in meetings {
-        let note = skipped.contains(meeting.key) ? "  (skipped)" : ""
-        print("\(day.string(from: meeting.start))  \(meeting.title)  [\(meeting.source)]  \(meeting.meetURL?.absoluteString ?? "-")\(note)")
-    }
+case "upcoming-rows":
+    upcomingCommand(args)
 
 case "test-alarm":
     let alarms = Alarms()

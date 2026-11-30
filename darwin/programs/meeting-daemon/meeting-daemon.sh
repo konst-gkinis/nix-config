@@ -125,6 +125,15 @@ skip_or_unskip() {
   printf '%s\n' "$picked" | "$DAEMON" "$1"
 }
 
+# upcoming [hours]: meeting-daemond prints a header and styled rows, tab-separated.
+upcoming() {
+  local rows
+  rows=$("$DAEMON" upcoming-rows "$@")
+  [ -n "$rows" ] || return 0
+  printf '%s\n' "$rows" | gum table --print --separator=$'\t' --border=rounded \
+    --border.foreground=240 --header.foreground=212
+}
+
 status() {
   if [ -f "$AGENT_PLIST" ]; then echo "installed:  yes (runs at login)"; else echo "installed:  no"; fi
   if is_loaded; then
@@ -186,7 +195,8 @@ case "${1:-help}" in
   logs) exec tail -n 50 -f "$LOG" ;;
   silence) launchctl kill SIGUSR1 "$SERVICE" ;;
   skip | unskip) skip_or_unskip "$1" ;;
-  upcoming | test-alarm | join | meet-status | unanswered | mute | unmute) exec "$DAEMON" "$@" ;;
+  upcoming) shift && upcoming "$@" ;;
+  test-alarm | join | meet-status | unanswered | mute | unmute) exec "$DAEMON" "$@" ;;
   help | -h | --help) usage ;;
   *)
     usage >&2
